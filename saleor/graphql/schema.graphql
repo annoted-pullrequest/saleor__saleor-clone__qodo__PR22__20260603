@@ -244,6 +244,22 @@ type Query {
     last: Int
   ): StockCountableConnection @doc(category: "Products")
 
+  """
+  Summary of stock quantities.
+  
+  Added in Saleor 3.22.
+  
+  Requires one of the following permissions: MANAGE_PRODUCTS.
+  """
+  stockSummary(
+    """
+    Threshold used to count low stock records.
+    
+    Added in Saleor 3.22.
+    """
+    lowStockThreshold: Int = 5
+  ): StockSummary! @doc(category: "Products")
+
   """Return information about the shop."""
   shop: Shop!
 
@@ -9959,6 +9975,50 @@ type Stock implements Node @doc(category: "Products") {
   Requires one of the following permissions: MANAGE_PRODUCTS, MANAGE_ORDERS.
   """
   quantityReserved: Int!
+}
+
+type StockSummary @doc(category: "Products") {
+  """
+  Total number of stock records.
+  
+  Added in Saleor 3.22.
+  """
+  totalCount: Int!
+
+  """
+  Total quantity across stock records.
+  
+  Added in Saleor 3.22.
+  """
+  totalQuantity: Int!
+
+  """
+  Total quantity allocated across stock records.
+  
+  Added in Saleor 3.22.
+  """
+  totalAllocated: Int!
+
+  """
+  Total available quantity across stock records.
+  
+  Added in Saleor 3.22.
+  """
+  totalAvailable: Int!
+
+  """
+  Number of stock records at or below the threshold.
+  
+  Added in Saleor 3.22.
+  """
+  lowStockCount: Int!
+
+  """
+  Threshold used for the low stock count.
+  
+  Added in Saleor 3.22.
+  """
+  lowStockThreshold: Int!
 }
 
 """Represents preorder settings for product variant."""

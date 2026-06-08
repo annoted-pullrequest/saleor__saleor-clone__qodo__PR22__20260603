@@ -8,6 +8,7 @@ from ...permission.enums import (
 from ...warehouse import models
 from ..core import ResolveInfo
 from ..core.connection import create_connection_slice, filter_connection_queryset
+from ..core.descriptions import ADDED_IN_322
 from ..core.doc_category import DOC_CATEGORY_PRODUCTS
 from ..core.fields import FilterConnectionField, PermissionsField
 from ..core.utils import from_global_id_or_error
@@ -21,11 +22,17 @@ from .mutations import (
     WarehouseShippingZoneUnassign,
     WarehouseUpdate,
 )
-from .resolvers import resolve_stock, resolve_stocks, resolve_warehouses
+from .resolvers import (
+    resolve_stock,
+    resolve_stock_summary,
+    resolve_stocks,
+    resolve_warehouses,
+)
 from .sorters import WarehouseSortingInput
 from .types import (
     Stock,
     StockCountableConnection,
+    StockSummary,
     Warehouse,
     WarehouseCountableConnection,
 )
@@ -99,6 +106,17 @@ class StockQueries(graphene.ObjectType):
         permissions=[ProductPermissions.MANAGE_PRODUCTS],
         doc_category=DOC_CATEGORY_PRODUCTS,
     )
+    stock_summary = PermissionsField(
+        StockSummary,
+        low_stock_threshold=graphene.Int(
+            description="Threshold used to count low stock records." + ADDED_IN_322,
+            default_value=5,
+        ),
+        description="Summary of stock quantities." + ADDED_IN_322,
+        required=True,
+        permissions=[ProductPermissions.MANAGE_PRODUCTS],
+        doc_category=DOC_CATEGORY_PRODUCTS,
+    )
 
     @staticmethod
     def resolve_stock(_root, info: ResolveInfo, /, *, id: str):
@@ -112,6 +130,12 @@ class StockQueries(graphene.ObjectType):
             qs, kwargs, allow_replica=info.context.allow_replica
         )
         return create_connection_slice(qs, info, kwargs, StockCountableConnection)
+
+    @staticmethod
+    def resolve_stock_summary(
+        _root, info: ResolveInfo, /, *, low_stock_threshold=5
+    ):
+        return resolve_stock_summary(info, low_stock_threshold)
 
 
 class StockMutations(graphene.ObjectType):

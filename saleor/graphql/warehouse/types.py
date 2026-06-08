@@ -12,6 +12,7 @@ from ..core.connection import CountableConnection, create_connection_slice
 from ..core.context import ChannelContext, get_database_connection_name
 from ..core.descriptions import (
     ADDED_IN_320,
+    ADDED_IN_322,
     DEPRECATED_IN_3X_INPUT,
 )
 from ..core.doc_category import DOC_CATEGORY_PRODUCTS
@@ -269,6 +270,37 @@ class StockCountableConnection(CountableConnection):
     class Meta:
         doc_category = DOC_CATEGORY_PRODUCTS
         node = Stock
+
+
+class StockSummary(BaseObjectType):
+    total_count = graphene.Int(
+        required=True,
+        description="Total number of stock records." + ADDED_IN_322,
+    )
+    total_quantity = graphene.Int(
+        required=True,
+        description="Total quantity across stock records." + ADDED_IN_322,
+    )
+    total_allocated = graphene.Int(
+        required=True,
+        description="Total quantity allocated across stock records." + ADDED_IN_322,
+    )
+    total_available = graphene.Int(
+        required=True,
+        description="Total available quantity across stock records." + ADDED_IN_322,
+    )
+    low_stock_count = graphene.Int(
+        required=True,
+        description="Number of stock records at or below the threshold."
+        + ADDED_IN_322,
+    )
+    low_stock_threshold = graphene.Int(
+        required=True,
+        description="Threshold used for the low stock count." + ADDED_IN_322,
+    )
+
+    class Meta:
+        doc_category = DOC_CATEGORY_PRODUCTS
 
 
 class Allocation(BaseObjectType):
